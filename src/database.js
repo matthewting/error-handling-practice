@@ -1,13 +1,22 @@
 const db = require('./db-connection');
 
 async function getOrder(orderId) {
-  const result = await db.query(`SELECT * FROM orders WHERE id = ${orderId}`);
-  return result.rows[0];
+  try {
+    const result = await db.query(`SELECT * FROM orders WHERE id = ${orderId}`);
+    return result.rows[0];
+  } catch (e) {
+    throw e;               // BAD: catch and rethrow with no added context
+  }
 }
 
 async function deleteUser(userId) {
-  await db.query(`DELETE FROM users WHERE id = ${userId}`);
-  return { success: true };
+  try {
+    await db.query(`DELETE FROM users WHERE id = ${userId}`);
+    return { success: true };
+  } catch (error) {
+    console.error('Delete failed:', error);
+    return { success: false };  // MIXED: logs but returns misleading object
+  }
 }
 
 module.exports = { getOrder, deleteUser };
